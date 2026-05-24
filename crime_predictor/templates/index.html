@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CrimeSight — Crime Rate Prediction System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="navbar">
+  <div class="nav-brand">
+    <span class="brand-icon">⬡</span>
+    <span class="brand-name">CrimeSight</span>
+  </div>
+  <div class="nav-tagline">Crime Rate Prediction System</div>
+  <div class="nav-status" id="navStatus">
+    {% if preloaded %}<span class="status-dot active"></span> Dataset Ready{% else %}<span class="status-dot"></span> No Dataset{% endif %}
+  </div>
+</nav>
+
+<!-- HERO / UPLOAD -->
+<section class="hero-section" id="uploadSection">
+  <div class="hero-content">
+    <div class="hero-badge">INDIA CRIME ANALYTICS</div>
+    <h1 class="hero-title">Predict. Analyse.<br/><span class="gradient-text">Understand Crime.</span></h1>
+    <p class="hero-sub">Upload a crime CSV dataset and unlock deep analytics, risk assessment, and ML-powered predictions.</p>
+
+    <div class="upload-zone" id="uploadZone">
+      <input type="file" id="fileInput" accept=".csv" hidden/>
+      <div class="upload-icon">📂</div>
+      <div class="upload-text">Drop your CSV here or <span class="upload-link" onclick="document.getElementById('fileInput').click()">browse</span></div>
+      <div class="upload-hint">Supports Kaggle crime datasets · CSV format only</div>
+      {% if preloaded %}
+      <div class="preloaded-badge">✓ Dataset already loaded — <a href="#" onclick="loadDashboard(); return false;">Go to Dashboard</a></div>
+      {% endif %}
+    </div>
+    <div id="uploadProgress" class="upload-progress hidden">
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill"></div></div>
+      <div class="progress-label" id="progressLabel">Uploading...</div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="floating-card fc1"><div class="fc-label">Mumbai</div><div class="fc-val">🔴 High Risk</div></div>
+    <div class="floating-card fc2"><div class="fc-label">Predicted 2025</div><div class="fc-val">1,247 crimes</div></div>
+    <div class="floating-card fc3"><div class="fc-label">Case Closure</div><div class="fc-val">47.3%</div></div>
+    <div class="hex-grid">
+      <div class="hex h1"></div><div class="hex h2"></div><div class="hex h3"></div>
+      <div class="hex h4"></div><div class="hex h5"></div><div class="hex h6"></div>
+    </div>
+  </div>
+</section>
+
+<!-- PREVIEW TABLE -->
+<section class="section hidden" id="previewSection">
+  <div class="section-header">
+    <h2 class="section-title">Dataset Preview</h2>
+    <div class="section-meta" id="previewMeta"></div>
+  </div>
+  <div class="table-wrap" id="previewTable"></div>
+</section>
+
+<!-- DASHBOARD STATS -->
+<section class="section hidden" id="dashboardSection">
+  <div class="section-header">
+    <h2 class="section-title">Crime Analysis Dashboard</h2>
+    <button class="btn-outline" onclick="refreshInsights()">↻ Refresh Insights</button>
+  </div>
+
+  <div class="stats-grid" id="statsGrid"></div>
+
+  <!-- AI Insights -->
+  <div class="insights-box" id="insightsBox">
+    <div class="insights-header"><span class="insights-icon">🧠</span> Crime Insights</div>
+    <div class="insights-list" id="insightsList"></div>
+  </div>
+</section>
+
+<!-- CHARTS -->
+<section class="section hidden" id="chartsSection">
+  <div class="section-header">
+    <h2 class="section-title">Visual Analytics</h2>
+  </div>
+  <div class="charts-grid">
+    <div class="chart-card wide"><div class="chart-label">Crime Count by City</div><div class="chart-img-wrap"><img id="barChart" class="chart-img"/></div></div>
+    <div class="chart-card"><div class="chart-label">Crime Type Distribution</div><div class="chart-img-wrap"><img id="pieChart" class="chart-img"/></div></div>
+    <div class="chart-card"><div class="chart-label">Crime Trend Over Years</div><div class="chart-img-wrap"><img id="lineChart" class="chart-img"/></div></div>
+  </div>
+</section>
+
+<!-- CITY ANALYSIS -->
+<section class="section hidden" id="citySection">
+  <div class="section-header">
+    <h2 class="section-title">City-wise Analysis</h2>
+  </div>
+  <div class="city-controls">
+    <select id="citySelect" class="city-dropdown" onchange="loadCity()">
+      <option value="">— Select a City —</option>
+    </select>
+    <button class="btn-primary" onclick="loadCity()">Analyse</button>
+    <button class="btn-predict" onclick="runPrediction()">🔮 Predict Next Year</button>
+    <button class="btn-report" id="reportBtn" onclick="downloadReport()" style="display:none">📄 Download Report</button>
+  </div>
+
+  <div id="cityStats" class="city-stats-row hidden"></div>
+  <div class="city-charts-grid" id="cityCharts"></div>
+
+  <!-- Weapon breakdown -->
+  <div id="weaponSection" class="weapon-section hidden">
+    <div class="section-header" style="margin-top:2rem"><h3 class="section-title" style="font-size:1.2rem">Top Weapons Used</h3></div>
+    <div id="weaponBars" class="weapon-bars"></div>
+  </div>
+</section>
+
+<!-- PREDICTION -->
+<section class="section hidden" id="predictionSection">
+  <div class="section-header">
+    <h2 class="section-title">Crime Prediction</h2>
+  </div>
+  <div class="prediction-card" id="predictionCard"></div>
+</section>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
